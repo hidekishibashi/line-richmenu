@@ -47,4 +47,28 @@ curl -s -X POST "https://api-data.line.me/v2/bot/richmenu/$RICH_MENU_ID/content"
   --header "Content-Type: image/png" \
   --data-binary @"$MENU_DIR/image.png" | jq .
 
+# === エイリアス設定（alias-id.txt がある場合のみ） ===
+if [ -f "$MENU_DIR/alias-id.txt" ]; then
+  ALIAS_ID=$(tr -d '\n' < "$MENU_DIR/alias-id.txt")
+  echo "==> エイリアスを設定 [$ALIAS_ID]..."
+
+  ALIAS_CHECK=$(curl -s -o /dev/null -w "%{http_code}" \
+    --header "Authorization: Bearer $TOKEN" \
+    "https://api.line.me/v2/bot/richmenu/alias/$ALIAS_ID")
+
+  if [ "$ALIAS_CHECK" = "200" ]; then
+    curl -s -X POST "https://api.line.me/v2/bot/richmenu/alias/$ALIAS_ID" \
+      --header "Authorization: Bearer $TOKEN" \
+      --header "Content-Type: application/json" \
+      --data "{\"richMenuId\": \"$RICH_MENU_ID\"}" | jq .
+    echo "    エイリアスを更新しました"
+  else
+    curl -s -X POST "https://api.line.me/v2/bot/richmenu/alias" \
+      --header "Authorization: Bearer $TOKEN" \
+      --header "Content-Type: application/json" \
+      --data "{\"richMenuAliasId\": \"$ALIAS_ID\", \"richMenuId\": \"$RICH_MENU_ID\"}" | jq .
+    echo "    エイリアスを作成しました"
+  fi
+fi
+
 echo "==> 完了"

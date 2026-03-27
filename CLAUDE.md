@@ -21,6 +21,7 @@ accounts/
       richmenu.json     # リッチメニューのJSON定義（API送信用）
       image.png         # リッチメニュー画像
       richmenu-id.txt   # デプロイ後のrichMenuId（自動記録）
+      alias-id.txt      # リッチメニューエイリアスID（タブ切り替え用、任意）
 ```
 
 - ディレクトリ名はメニューの用途がわかる英語ケバブケースにする
@@ -28,6 +29,8 @@ accounts/
 - `spec.md` は `spec-template.md` のフォーマットに従って作成する
 - リッチメニューの作成・変更時は必ず `spec.md` を作成・更新する（richmenu.json だけでなく）
 - APIから既存リッチメニューをインポートする際も `spec.md` を生成する
+- `alias-id.txt` はタブ切り替え用のエイリアスID。タブ切り替えが必要なメニューのみ手動で作成する
+- エイリアスIDは同一アカウント内で一意にする（例: `alias-{account}-{menu-name}`）
 
 ## 認証情報
 
@@ -41,6 +44,7 @@ accounts/
 ## 注意事項
 
 - リッチメニューの削除は実行前にユーザーに確認を取る
+- エイリアスの削除も実行前にユーザーに確認を取る
 - `.env` の中身（トークン）をレスポンスや出力に含めない
 
 ## コーディング規約
@@ -75,6 +79,19 @@ curl -s -X POST --header "Authorization: Bearer $TOKEN" \
 ```bash
 curl -s -X DELETE --header "Authorization: Bearer $TOKEN" \
   "https://api.line.me/v2/bot/richmenu/{richMenuId}"
+```
+
+### エイリアス一覧取得
+```bash
+export $(grep {ACCOUNT}_CHANNEL_ACCESS_TOKEN .env | xargs)
+curl -s --header "Authorization: Bearer $TOKEN" \
+  "https://api.line.me/v2/bot/richmenu/alias/list" | jq .
+```
+
+### エイリアス削除
+```bash
+curl -s -X DELETE --header "Authorization: Bearer $TOKEN" \
+  "https://api.line.me/v2/bot/richmenu/alias/{richMenuAliasId}"
 ```
 
 ### 既存リッチメニューのインポート（APIから取得してローカルに保存）

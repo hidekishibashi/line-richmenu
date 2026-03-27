@@ -6,6 +6,7 @@
 - チャットバーテキスト: （例: メニューはこちら）
 - サイズ: large（2500x1686） / compact（2500x843）
 - デフォルト表示: する / しない
+- エイリアスID: （タブ切り替えを使う場合のみ。例: alias-member-regular）
 
 ## 画像
 
@@ -18,7 +19,7 @@
 ### エリア1（例: 左上）
 
 - ラベル: （例: コース動画）
-- アクション種別: uri / message / postback
+- アクション種別: uri / message / postback / richmenuswitch
 - 遷移先・内容: （例: https://example.com/courses）
 
 ### エリア2（例: 右上）
@@ -32,6 +33,13 @@
 - ラベル:
 - アクション種別:
 - 遷移先・内容:
+
+### エリアN（タブ切り替えの例）
+
+- ラベル: （例: タブB）
+- アクション種別: richmenuswitch
+- 切り替え先エイリアスID: （例: alias-tab-b）
+- data: （例: action=switch_tab_b）
 
 <!-- 必要に応じてエリアを追加 -->
 

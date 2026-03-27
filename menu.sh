@@ -139,6 +139,16 @@ do_test() {
   echo "テスト配信しました"
 }
 
+do_alias_list() {
+  select_account
+  load_token "$ACCOUNT"
+  echo ""
+  echo "=== $ACCOUNT のエイリアス一覧 ==="
+  curl -s --header "Authorization: Bearer $TOKEN" \
+    "https://api.line.me/v2/bot/richmenu/alias/list" \
+    | jq -r '.aliases[] | "  エイリアスID: \(.richMenuAliasId)\n  richMenuId: \(.richMenuId)\n"'
+}
+
 do_delete() {
   select_account
   select_menu "$ACCOUNT"
@@ -179,6 +189,7 @@ echo "  1) リッチメニュー一覧を見る"
 echo "  2) デプロイする"
 echo "  3) テスト配信する"
 echo "  4) 削除する"
+echo "  5) エイリアス一覧を見る"
 echo ""
 read -rp "> " action
 
@@ -187,5 +198,6 @@ case "$action" in
   2) do_deploy ;;
   3) do_test ;;
   4) do_delete ;;
+  5) do_alias_list ;;
   *) echo "無効な選択です" && exit 1 ;;
 esac
